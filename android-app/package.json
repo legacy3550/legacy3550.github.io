@@ -1,0 +1,16 @@
+{
+  "name": "sound-of-my-life-android",
+  "version": "0.14.0",
+  "private": true,
+  "description": "THE SOUND OF MY LIFE 안드로이드 APK 빌드용 (Capacitor). GitHub Actions에서만 돌린다.",
+  "dependencies": {
+    "@capacitor/android": "9.0.0",
+    "@capacitor/core": "9.0.0",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.0.0"
+  }
+}

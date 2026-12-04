@@ -1,0 +1,47 @@
+# 안드로이드 APK 자동 빌드: 웹앱(맨 위 index.html)을 Capacitor로 감싸 디버그 APK를 만들고 Releases에 올린다.
+# 웹 주소(https://legacy3550.github.io)는 GitHub Pages가 따로 배포하므로 이 워크플로와 상관없음.
+name: android-apk
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'android-app/**', '.github/workflows/apk.yml']
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: apk
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v4
+      - name: Build debug APK
+        working-directory: android-app
+        run: |
+          npm install --no-audit --no-fund
+          node prepare-www.mjs
+          npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#000000' --iconBackgroundColorDark '#000000' --splashBackgroundColor '#000000' --splashBackgroundColorDark '#000000'
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/SoundOfLife.apk"
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Sound of Life APK ${{ github.run_number }}
+          files: SoundOfLife.apk
+          make_latest: true
+          body: |
+            안드로이드 설치 파일(디버그 서명). 폰에서 SoundOfLife.apk를 받아 설치하세요.
+            처음이면 "출처를 알 수 없는 앱 설치"를 이 브라우저(또는 내 파일)에 허용해야 합니다.
